@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Bot Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0f;
+            color: #fff;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #00ff88;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #00ff88, #00aaff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .version {
+            color: #888;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(145deg, #1a1a2e, #16213e);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid #333;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,255,136,0.1);
+        }
+        
+        .stat-label {
+            color: #888;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+        
+        .stat-value.positive {
+            color: #00ff88;
+        }
+        
+        .stat-value.negative {
+            color: #ff4444;
+        }
+        
+        .stat-value.neutral {
+            color: #ffaa00;
+        }
+        
+        .section {
+            background: linear-gradient(145deg, #1a1a2e, #16213e);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid #333;
+        }
+        
+        .section h2 {
+            color: #00ff88;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+        
+        .positions-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .positions-table th,
+        .positions-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+        
+        .positions-table th {
+            color: #888;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8em;
+            letter-spacing: 1px;
+        }
+        
+        .positions-table tr:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        
+        .badge-up {
+            background: rgba(0,255,136,0.2);
+            color: #00ff88;
+        }
+        
+        .badge-down {
+            background: rgba(255,68,68,0.2);
+            color: #ff4444;
+        }
+        
+        .badge-open {
+            background: rgba(0,170,255,0.2);
+            color: #00aaff;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #333;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00aaff);
+            border-radius: 15px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .strategy-item {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 3px solid #00ff88;
+        }
+        
+        .strategy-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .strategy-status {
+            font-size: 0.8em;
+            color: #888;
+        }
+        
+        .log-container {
+            background: #0f0f1a;
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+        }
+        
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid #222;
+        }
+        
+        .log-time {
+            color: #666;
+        }
+        
+        .log-buy {
+            color: #00ff88;
+        }
+        
+        .log-sell {
+            color: #ff4444;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #00ff88, #00aaff);
+            color: #000;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff4444, #ff8844);
+            color: #fff;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,255,136,0.3);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            border-top: 1px solid #333;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ULTIMATE BOT</h1>
+            <div class="version">v5.0 | All Strategies Combined</div>
+        </header>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Current Balance</div>
+                <div class="stat-value positive">$2.00</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Target</div>
+                <div class="stat-value neutral">$2000.00</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Return</div>
+                <div class="stat-value positive">+0.0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Win Rate</div>
+                <div class="stat-value positive">70.0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Open Positions</div>
+                <div class="stat-value neutral">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Today's PnL</div>
+                <div class="stat-value positive">$0.00</div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Progress to $2000</h2>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 0.1%">0.1%</div>
+            </div>
+            <p style="margin-top: 10px; color: #888;">Compound growth: $2.00 → $2.60 → $3.38 → $4.39 → $2000</p>
+        </div>
+        
+        <div class="section">
+            <h2>Active Strategies</h2>
+            <div class="strategy-grid">
+                <div class="strategy-item">
+                    <div class="strategy-name">Hour-Based Edge</div>
+                    <div class="strategy-status">04h/07h UP, 05h/08h DOWN</div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-name">Scalping</div>
+                    <div class="strategy-status">Momentum >2%</div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-name">Flash Crash</div>
+                    <div class="strategy-status">Mean reversion >30%</div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-name">BTC Correlation</div>
+                    <div class="strategy-status">0.2-0.5% = UP</div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-name">Kelly Sizing</div>
+                    <div class="strategy-status">Position optimization</div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-name">ML Model 2</div>
+                    <div class="strategy-status">Exit timing</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Open Positions</h2>
+            <table class="positions-table">
+                <thead>
+                    <tr>
+                        <th>Market</th>
+                        <th>Side</th>
+                        <th>Entry</th>
+                        <th>Current</th>
+                        <th>PnL</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: #888; padding: 30px;">
+                            No open positions
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="section">
+            <h2>Recent Trades</h2>
+            <div class="log-container">
+                <div class="log-entry">
+                    <span class="log-time">[12:00:00]</span> 
+                    <span class="log-buy">[BUY]</span> 
+                    Bot initialized - Paper mode
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Controls</h2>
+            <div class="controls">
+                <button class="btn btn-primary" onclick="alert('Start trading')">Start Trading</button>
+                <button class="btn btn-danger" onclick="alert('Stop trading')">Stop Trading</button>
+                <button class="btn btn-primary" onclick="alert('Export logs')">Export Logs</button>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Ultimate Bot v5.0 | Consolidation of ALL bot versions</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                5min_trade v1/v2 + polybot-openclaw + polybot-v3 + tick_recorder_bot
+            </p>
+        </footer>
+    </div>
+    
+    <script>
+        // Auto-refresh every 5 seconds
+        setInterval(() => {
+            // In real implementation, fetch data from bot API
+            console.log('Refreshing...');
+        }, 5000);
+    </script>
+</body>
+</html>

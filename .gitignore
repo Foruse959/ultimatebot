@@ -1,0 +1,33 @@
+# Secrets
+.env
+*.key
+*.pem
+*.secret
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# Logs/runtime
+logs/
+*.log
+*.jsonl
+ticks/
+strategy_performance.json
+
+# Data/cache
+*.parquet
+*.pkl
+*.db
+*.sqlite
+*.csv
+
+# IDE/OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
